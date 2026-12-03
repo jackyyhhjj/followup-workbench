@@ -8,8 +8,11 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      FOLLOWUP_API_BUILD_TARGET: from-package
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -19,22 +22,6 @@ jobs:
           cache: maven
       - name: Run backend tests
         run: mvn -B -f backend/pom.xml verify
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: Build the Vue web app
-        working-directory: frontend
-        run: |
-          npm ci
-          npm run build
-
-  mysql-workflow:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v5
       - name: Start MySQL, Spring Boot and Nginx
         run: docker compose up --build --detach
       - name: Exercise the API through Nginx
